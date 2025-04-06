@@ -44,13 +44,13 @@ infixr 6 <+>
 (<+>) :: Doc -> Doc -> Doc
 d1 <+> d2 = foldDoc (\s acc -> case acc of
             Texto s' doc' -> Texto (s ++ s') doc'
-            _ -> Texto s acc) (\i acc -> Linea i acc) d2 d1
+            _ -> Texto s acc) Linea d2 d1
 
 indentar :: Int -> Doc -> Doc
-indentar i doc = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio doc
+indentar i = foldDoc Texto (\n acc -> Linea (i + n) acc) Vacio
 
 mostrar :: Doc -> String
-mostrar doc = foldDoc (\s acc -> s ++ acc) (\i acc -> "\n" ++ replicate i ' ' ++ acc) "" doc
+mostrar = foldDoc (++) (\i acc -> "\n" ++ replicate i ' ' ++ acc) ""
 
 
 -- | Función dada que imprime un documento en pantalla

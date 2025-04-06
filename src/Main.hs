@@ -13,11 +13,11 @@ allTests =
     [ "Ejercicio 2" ~: testsEj2, --- AGREGAR TESTS
       "Ejercicio 3" ~: testsEj3, -- AGREGAR TESTS
       "Ejercicio 4" ~: testsEj4, -- AGREGAR TESTS
-      "Ejercicio 5" ~: testsEj5,
-      "Ejercicio 6" ~: testsEj6,
-      "Ejercicio 7" ~: testsEj7,
-      "Ejercicio 8" ~: testsEj8,
-      "Ejercicio 9" ~: testsEj9
+      "Ejercicio 5" ~: testsEj5, -- AGREGAR TESTS
+      "Ejercicio 6" ~: testsEj6, -- AGREGAR TESTS 
+      "Ejercicio 7" ~: testsEj7, -- AGREGAR TESTS 
+      "Ejercicio 8" ~: testsEj8, -- AGREGAR TESTS
+      "Ejercicio 9" ~: testsEj9 -- HACER
     ]
 
 testsEj2 :: Test

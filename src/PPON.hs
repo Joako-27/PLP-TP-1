@@ -11,22 +11,19 @@ data PPON
 pponAtomico :: PPON -> Bool
 pponAtomico ppon = case ppon of
                     -- ObjetoPP [(_,_)] falla?
-                    ObjetoPP p -> False 
+                    ObjetoPP p -> False
                     _ -> True
 
 pponObjetoSimple :: PPON -> Bool
 pponObjetoSimple ppon = case ppon of
-                        ObjetoPP p -> foldr (&&) True (map pponAtomico (map snd p)) 
+                        ObjetoPP p -> foldr (&&) True (map (pponAtomico . snd) (p)) -- existe and pero queda más claro así.
                         _ -> False
 
-
--- #TODO está rotisimo
 intercalar :: Doc -> [Doc] -> Doc
 intercalar _ [] = vacio
-intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) doc docs
-
-                      -- expected: "{\n  a,\n  b,\n  c\n}"
-                      -- but got: "{\n  ,\n  b,\n  ca\n}"
+intercalar doc xs = foldr1 (\doc' acc -> doc' <+> doc <+> acc) xs
+-- foldr1 define el caso base como foldr1 f [x] = x, si intercalas una lista vacia devolves [], 
+-- si tiene uno o más elementos usa el caso foldr1
 
 entreLlaves :: [Doc] -> Doc
 entreLlaves [] = texto "{ }"
@@ -42,9 +39,12 @@ entreLlaves ds =
 
 aplanar :: Doc -> Doc
 aplanar = foldDoc
-              (\s acc -> texto s <+> acc) 
-              (\_ acc -> texto " " <+> acc) 
+              (\s acc -> texto s <+> acc)
+              (\_ acc -> texto " " <+> acc)
               vacio
 
 pponADoc :: PPON -> Doc
-pponADoc = error "PENDIENTE: Ejercicio 9"
+pponADoc  ppon = case ppon of 
+                TextoPP s -> texto (show s)
+                IntPP s -> texto (show s)
+                ObjetoPP v -> texto "a"
