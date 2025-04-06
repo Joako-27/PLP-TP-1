@@ -19,7 +19,6 @@ pponObjetoSimple ppon = case ppon of
                         ObjetoPP p -> foldr (&&) True (map pponAtomico (map snd p)) 
                         _ -> False
 
-
 intercalar :: Doc -> [Doc] -> Doc
 intercalar _ [] = vacio
 intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) (last(docs)) (init(docs))
