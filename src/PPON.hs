@@ -24,6 +24,9 @@ intercalar _ [] = vacio
 intercalar doc xs = foldr1 (\doc' acc -> doc' <+> doc <+> acc) xs
 -- foldr1 define el caso base como foldr1 f [x] = x, si intercalas una lista vacia devolves [], 
 -- si tiene uno o más elementos usa el caso foldr1
+-- def alternativa:
+-- intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) (last(docs)) (init(docs))
+
 
 entreLlaves :: [Doc] -> Doc
 entreLlaves [] = texto "{ }"
