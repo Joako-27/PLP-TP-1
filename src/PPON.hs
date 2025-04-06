@@ -23,7 +23,7 @@ pponObjetoSimple ppon = case ppon of
 -- #TODO está rotisimo
 intercalar :: Doc -> [Doc] -> Doc
 intercalar _ [] = vacio
-intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) doc docs
+intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) (last(docs)) (init(docs))
 
                       -- expected: "{\n  a,\n  b,\n  c\n}"
                       -- but got: "{\n  ,\n  b,\n  ca\n}"
