@@ -57,9 +57,10 @@ d1 <+> d2 = foldDoc (\s acc -> case acc of
 --Asumiendo que el invariante se cumple en los Doc pasados como parámetro, el invariante se cumple en el resultado ya que
 --la única modificación que se hace es incrementar el valor que tienen los Doc Linea. Si se trata de restarle valor, tira
 --un error, por lo que el valor nunca puede ser menor a 0
+
+-- precondición: i <= 0
 indentar :: Int -> Doc -> Doc
-indentar i doc = if i <= 0 then error "No se puede indentar por un numero menor o igual a 0"
-                else foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio doc
+indentar i = foldDoc Texto (\n acc -> Linea (i + n) acc) Vacio
 
 mostrar :: Doc -> String
 mostrar = foldDoc (++) (\i acc -> "\n" ++ replicate i ' ' ++ acc) ""
