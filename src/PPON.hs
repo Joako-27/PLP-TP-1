@@ -10,18 +10,24 @@ data PPON
 
 pponAtomico :: PPON -> Bool
 pponAtomico ppon = case ppon of
-                    -- ObjetoPP [(_,_)] falla?
-                    ObjetoPP p -> False 
-                    _ -> True
+  ObjetoPP p -> False
+  _ -> True
 
 pponObjetoSimple :: PPON -> Bool
 pponObjetoSimple ppon = case ppon of
-                        ObjetoPP p -> foldr (&&) True (map pponAtomico (map snd p)) 
-                        _ -> False
+  ObjetoPP p -> all (pponAtomico . snd) p
+  _ -> False
+  --   ObjetoPP p -> foldr (&&) True (map (pponAtomico . snd) (p)) -- mucho más texto, usoi all
 
+
+
+-- foldr1 define el caso base como foldr1 f [x] = x, si intercalas una lista vacia devolves [],
+-- si tiene uno o más elementos usa el caso foldr1
+-- def alternativa:
+-- intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) (last(docs)) (init(docs))
 intercalar :: Doc -> [Doc] -> Doc
 intercalar _ [] = vacio
-intercalar doc docs = foldr (\doc' acc -> doc' <+> doc <+> acc) (last(docs)) (init(docs))
+intercalar doc xs = foldr1 (\doc' acc -> doc' <+> doc <+> acc) xs
 
 entreLlaves :: [Doc] -> Doc
 entreLlaves [] = texto "{ }"
@@ -36,22 +42,21 @@ entreLlaves ds =
     <+> texto "}"
 
 aplanar :: Doc -> Doc
-aplanar = foldDoc
-              (\s acc -> texto s <+> acc) 
-              (\_ acc -> texto " " <+> acc) 
-              vacio
+aplanar =
+  foldDoc
+    (\s acc -> texto s <+> acc)
+    (\_ acc -> texto " " <+> acc)
+    vacio
 
+--Es primitiva porque en el caso recursivo de la función (el tercero), p es una lista. La recursión se da en "escribir p" cuando se llama a pponADoc con
+--el objeto PPON que está en el primer elemento de la lista. Sin embargo, también usamos la lista entera en otra parte de la función, particularmente la guarda
+--del if. Por esta razón la función utiliza recursión primitiva y no estructural
 pponADoc :: PPON -> Doc
 pponADoc ppon = case ppon of
   TextoPP s -> texto (show s)
-  IntPP s -> texto (show s)
-  --ObjetoPP [] -> texto ""
-  --ObjetoPP ((s, p) : rest) -> texto "{ "  <+> (indentar 1 (linea <+> texto (show s) <+> texto ": ")) <+> pponADoc p <+> pponADoc (ObjetoPP rest) <+> linea <+> texto "}"
-  --ObjetoPP ((s, p) : rest) -> texto "{" <+> (indentar 1 (linea <+> rec s p rest)) <+> linea <+> texto "}"
-  --  where rec s p rest= texto (show s) <+> texto ": " <+> texto (show p) <+> 
+  IntPP s -> texto (show s) 
   ObjetoPP p -> if pponObjetoSimple (ObjetoPP p) then
-                texto "{ " <+> (foldr (\t acc -> (escribir t) <+> texto ", " <+> acc) (escribir (last p)) (init p)) <+> texto " }"
-                else texto "{ " <+> (indentar 1 (linea <+> (foldr (\t acc -> (escribir t) <+> texto ", " <+> linea <+> acc) (escribir (last p)) (init p)))) <+> linea <+> texto "}" 
-                where
-                  escribir t = texto (show (fst t)) <+> texto ": " <+> (pponADoc (snd t))
-
+              aplanar (entreLlaves (escribir p)) else
+              entreLlaves (escribir p)
+              where
+                escribir p = map (\(i,j) -> texto (show i) <+> texto ": " <+> (pponADoc j)) p
