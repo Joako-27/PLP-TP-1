@@ -68,6 +68,7 @@ Para todo k :: Int con k > 0, s :: String y d :: Doc:
 P(x) = indentar k (Texto s d) = Texto s (indentar k d)
 
 #¿Falta usar P(x)?
+#¿No hay aplicación (beta reducción)?
 
 Caso d = Vacio:
     Lado izquierdo:
@@ -107,6 +108,9 @@ Como P(Vacio) ^ P(Linea i d) valen, entonces P vale para todo d :: Doc
 Lema 3: {LEM3}
 Para todo m,k :: Int positivos y d :: Doc
 P(x) = indentar m (Linea k d) = Linea (m+k) (indentar m d)
+
+#¿No hay aplicación (beta reducción)?
+
 
 Caso d = Vacio:
 
