@@ -20,7 +20,6 @@ pponObjetoSimple ppon = case ppon of
   --   ObjetoPP p -> foldr (&&) True (map (pponAtomico . snd) (p)) -- mucho más texto, usoi all
 
 
-
 -- foldr1 define el caso base como foldr1 f [x] = x, si intercalas una lista vacia devolves [],
 -- si tiene uno o más elementos usa el caso foldr1
 -- def alternativa:
@@ -48,16 +47,15 @@ aplanar =
     (\_ acc -> texto " " <+> acc)
     vacio
 
-
--- NO ES  estructural Ó GLOBAL
--- Justificar porque es primitiva
--- #TODO ese foldr está mal, y el uso de init last tmb 
+--Es primitiva porque en el caso recursivo de la función (el tercero), p es una lista. La recursión se da en "escribir p" cuando se llama a pponADoc con
+--el objeto PPON que está en el primer elemento de la lista. Sin embargo, también usamos la lista entera en otra parte de la función, particularmente la guarda
+--del if. Por esta razón la función utiliza recursión primitiva y no estructural
 pponADoc :: PPON -> Doc
 pponADoc ppon = case ppon of
   TextoPP s -> texto (show s)
   IntPP s -> texto (show s)
   ObjetoPP p -> if pponObjetoSimple (ObjetoPP p) then
-                texto "{ " <+> (foldr (\t acc -> (escribir t) <+> texto ", " <+> acc) (escribir (last p)) (init p)) <+> texto " }"
-                else texto "{ " <+> (indentar 1 (linea <+> (foldr (\t acc -> (escribir t) <+> texto ", " <+> linea <+> acc) (escribir (last p)) (init p)))) <+> linea <+> texto "}" 
-                where
-                  escribir t = texto (show (fst t)) <+> texto ": " <+> (pponADoc (snd t))
+              aplanar (entreLlaves (escribir p)) else
+              entreLlaves (escribir p)
+              where
+                escribir = map (\(i,j) -> texto (show i) <+> texto ": " <+> pponADoc j)
