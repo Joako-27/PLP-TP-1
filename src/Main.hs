@@ -10,14 +10,14 @@ main = runTestTTAndExit allTests
 allTests :: Test
 allTests =
   test
-    [ "Ejercicio 2" ~: testsEj2, --- AGREGAR TESTS
-      "Ejercicio 3" ~: testsEj3, -- AGREGAR TESTS
-      "Ejercicio 4" ~: testsEj4, -- AGREGAR TESTS
-      "Ejercicio 5" ~: testsEj5, -- AGREGAR TESTS
-      "Ejercicio 6" ~: testsEj6, -- AGREGAR TESTS 
-      "Ejercicio 7" ~: testsEj7, -- AGREGAR TESTS 
-      "Ejercicio 8" ~: testsEj8, -- AGREGAR TESTS
-      "Ejercicio 9" ~: testsEj9 -- HACER
+    [ "Ejercicio 2" ~: testsEj2,
+      "Ejercicio 3" ~: testsEj3,
+      "Ejercicio 4" ~: testsEj4,
+      "Ejercicio 5" ~: testsEj5,
+      "Ejercicio 6" ~: testsEj6,
+      "Ejercicio 7" ~: testsEj7,
+      "Ejercicio 8" ~: testsEj8,
+      "Ejercicio 9" ~: testsEj9
     ]
 
 testsEj2 :: Test
@@ -42,7 +42,8 @@ testsEj4 =
   test
     [ mostrar vacio ~?= "",
       mostrar linea ~?= "\n",
-      mostrar (indentar 2 (texto "a" <+> linea <+> texto "b")) ~?= "a\n  b"
+      mostrar (indentar 2 (texto "a" <+> linea <+> texto "b")) ~?= "a\n  b",
+      mostrar (indentar 2 (texto "a" <+> linea <+> texto "b" <+> linea <+> texto "c")) ~?= "a\n  b\n  c"
     ]
 
 pericles, merlina, addams, familias :: PPON
@@ -58,14 +59,16 @@ testsEj5 =
       pponAtomico merlina ~?= False,
       pponAtomico familias ~?= False,
       pponAtomico (IntPP 3) ~?= True,
-      pponAtomico (TextoPP "TestMan") ~?= True
+      pponAtomico (TextoPP "TestMan") ~?= True,
+      pponAtomico (ObjetoPP []) ~?= False
     ]
 
 testsEj6 :: Test
 testsEj6 =
   test
     [ pponObjetoSimple pericles ~?= True,
-      pponObjetoSimple addams ~?= False
+      pponObjetoSimple addams ~?= False,
+      pponObjetoSimple familias ~?= False
     ]
 
 a, b, c :: Doc
@@ -79,14 +82,16 @@ testsEj7 =
     [ mostrar (intercalar (texto ", ") []) ~?= "",
       mostrar (intercalar (texto ", ") [a, b, c]) ~?= "a, b, c",
       mostrar (entreLlaves []) ~?= "{ }",
-      mostrar (entreLlaves [a, b, c]) ~?= "{\n  a,\n  b,\n  c\n}"
+      mostrar (entreLlaves [a, b, c]) ~?= "{\n  a,\n  b,\n  c\n}",
+      mostrar (entreLlaves [a, pponADoc addams, c]) ~?= "{\n  a,\n  {\n    \"0\": { \"nombre\": \"Pericles\", \"edad\": 30 },\n    \"1\": { \"nombre\": \"Merlina\", \"edad\": 24 }\n  },\n  c\n}"
     ]
 
 testsEj8 :: Test
 testsEj8 =
   test
     [ mostrar (aplanar (a <+> linea <+> b <+> linea <+> c)) ~?= "a b c",
-     mostrar (aplanar (texto "a" <+> indentar 2 (linea <+> texto "b"))) ~?= "a b"
+     mostrar (aplanar (texto "a" <+> indentar 2 (linea <+> texto "b"))) ~?= "a b",
+     mostrar (aplanar (pponADoc pericles)) ~?= "{ \"nombre\": \"Pericles\", \"edad\": 30 }"
     ]
 
 testsEj9 :: Test

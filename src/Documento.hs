@@ -28,7 +28,6 @@ texto t | '\n' `elem` t = error "El texto no debe contener saltos de línea"
 texto [] = Vacio
 texto t = Texto t Vacio
 
--- foldDoc :: ... PENDIENTE: Ejercicio 1 ...
 foldDoc :: (String -> b -> b) -> (Int -> b -> b) -> b -> Doc -> b
 foldDoc fTexto fLinea base v = case v of
                               Vacio -> base
@@ -40,7 +39,6 @@ foldDoc fTexto fLinea base v = case v of
 -- También permite que expresiones como `texto "a" <+> linea <+> texto "c"` sean válidas sin la necesidad de usar paréntesis.
 infixr 6 <+>
 
--- #TODO justificar el invariante aca!!!
 --Asumiendo que los Doc recibidos como parámetro cumplen el invariante:
 --El invariante para los Doc tipo Linea se cumple ya que se no se modifica el valor i que tienen las lines de d1 o d2
 --El invariante para los Doc tipo Texto se cumple ya que el texto se modifica concatenando dos strings que ya estaban
