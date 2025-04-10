@@ -1,0 +1,153 @@
+Definiciones
+
+{I0} indentar i doc = if i <= 0 then error "No se puede indentar por un numero menor o igual a 0"
+                else foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio doc
+
+Como por pre-condición k > 0, podemos reescribir:
+
+{I0} indentar i doc = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio doc
+
+foldDoc fTexto fLinea base v = case v of
+{FD0}                         Vacio -> base
+{FD1}                         Texto s doc -> fTexto s (rec doc)
+{FD2}                         Linea n doc -> fLinea n (rec doc)
+                              where rec = foldDoc fTexto fLinea base
+
+Donde {FD0} = foldDoc fTexto fLinea base Vacio = base
+      {FD1} = foldDoc fTexto fLinea base (Texto s doc) = fTexto s (rec doc)
+      {FD2} = foldDoc fTexto fLinea base (Linea n doc) = fLinea n (rec doc) 
+
+
+DEMOSTRACIÓN PRINCIPAL:
+Para todo x :: Doc, n :: Int, m :: Int
+
+p(x) = indentar n (indentar m x) = indentar (n+m) x
+
+P(x) con x:: Doc <=> P(Vacio) ^ P(Texto s d) ^ P(Linea k d) para todo k :: Doc
+pues por inducción estructural vale que si valen los casos base (Vacio) y los casos recursivos asumiendo HI=P(d)
+entonces es verdadero.
+
+*Caso Vacio*
+P(Vacio) = indentar n (indentar m Vacio) = Indentar (n+m) Vacio
+- Izquierda:
+ = {LEM1} Indentar n Vacio = {LEM1} Vacio
+- Derecha:
+ = {LEM1} Vacio
+
+*Caso Texto s d*
+para todo s :: String
+
+P(Texto s d) = Indentar n (Indentar m (Texto s d)) = Indentar (n+m) (Texto s d)
+- Izquierda:
+ = {LEM 2} Indentar n (Texto s (Indentar m d))= {LEM2} Texto s (Indentar n (Indentar m d)) = {H.I} Texto s (Indentar (n+m) d)
+- Derecha: 
+ = {LEM2} Texto s (Indentar (n+m) d)
+
+*Caso Linea k d*
+para todo k :: Int
+
+P(Linea k d) =  Indentar n (Indentar m (Linea k d)) = Indentar (n+m) (Linea k d)
+- Izquierda:
+ = {LEM3} Indentar n (Linea (m+k) (indentar m d)) = {LEM3} Linea (m+n+k) (Indentar n (Indentar m d)) = {HI} Linea (m+n+k) (Indentar (m+n) d)
+- Derecha:
+ = {LEM3} Linea (m+n+k) (Indentar (m+n) d)
+
+
+Lema 1: {LEM1}
+Para todo k :: Int con k > 0 y d :: Doc:
+P(x) = indentar k Vacio = Vacio.
+
+indentar k Vacio = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio = {FD0} Vacio
+
+
+#¿No hay aplicación (beta reducción)?
+Queda demostrado que indentar k Vacio = Vacio.
+
+Lema 2: {LEM2}
+Para todo k :: Int con k > 0, s :: String y d :: Doc:
+P(x) = indentar k (Texto s d) = Texto s (indentar k d)
+
+#¿Falta usar P(x)?
+
+Caso d = Vacio:
+    Lado izquierdo:
+    indentar k (Texto s Vacio)
+    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s Vacio)                         {I0}
+    (\s acc -> Texto s acc) s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio)       {FD1}
+    (\s acc -> Texto s acc) s Vacio                                                                             {FD0}
+    Texto s Vacio
+
+    Lado derecho:
+    Texto s (indentar k Vacio)
+    Texto s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio)                         {I0}
+    Texto s Vacio                                                                                               {FD0}
+
+Caso d = Texto s' d':
+    Este caso no se considera, ya que indentar k (Texto s' (Texto s d')) rompe el invariante de representación
+    del tipo Doc
+
+Caso d = Linea i d'
+
+    Lado izquierdo:
+    indentar k (Texto s (Linea i d'))
+    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s (Linea i d'))                  {I0}
+    (\s acc -> Texto s acc) s (rec (Linea i d'))                                                                {FD1}
+    (\s acc -> Texto s acc) s ((\n' acc' -> Linea (k + n) acc) i (rec d'))                                      {FD2}
+    Texto s ((\n' acc' -> Linea (k + n) acc) i (rec d'))
+    Texto s (Linea (k+i) (rec d'))
+
+    Lado derecho:
+    Texto s (indentar k (Linea i d'))
+    Texto s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Linea i d'))                  {I0}
+    Texto s ((\n' acc' -> Linea (k + n) acc) i (rec d'))                                                        {FD2}
+    Texto s (Linea (k+i) (rec d'))
+
+Como P(Vacio) ^ P(Linea i d) valen, entonces P vale para todo d :: Doc
+
+Lema 3: {LEM3}
+Para todo m,k :: Int positivos y d :: Doc
+P(x) = indentar m (Linea k d) = Linea (m+k) (indentar m d)
+
+Caso d = Vacio:
+
+    Lado izquierdo:
+    indentar m (Linea k Vacio)
+    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k Vacio)                         {I0}
+    (\n acc -> Linea (m + n) acc) k (rec Vacio)                                                                 {FD2}
+    (\n acc -> Linea (m + n) acc) k Vacio                                                                       {FD0}
+    Linea (m+k) Vacio
+
+    Lado derecho:
+    Linea (m+k) (indentar m Vacio)
+    Linea (m+k) (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio Vacio)                     {I0}
+    Linea (m+k) Vacio                                                                                           {FD0}
+
+Caso d = Texto s d'
+
+    Lado izquierdo:
+    indentar m (Linea k (Texto s d'))
+    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k (Texto s d'))                  {I0}
+    (\n acc -> Linea (m + n) acc) k (rec (Texto s d'))                                                          {FD2}
+    Linea (m+k) ((\s acc -> Texto s acc) s (rec d'))                                                            {FD1}
+    Linea (m+k) (Texto s (rec d'))
+
+    Lado derecho:
+    Linea (m+k) (indentar m (Texto s d'))
+    Linea (m+k) (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Texto s d'))              {I0}
+    Linea (m+k) ((\s acc -> Texto s acc) s (rec d'))                                                            {FD1}
+    Linea (m+k) (Texto s (rec d'))
+
+Caso d = Linea i d'
+
+    Lado izquierdo:
+    indentar m (Linea k (Linea i d'))
+    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k (Linea i d'))                  {I0}
+    (\n acc -> Linea (m + n) acc) k (rec (Linea i d'))                                                          {FD2}
+    Linea (m+k) ((\n acc -> Linea (m + n) acc) i (rec d'))                                                      {FD2}
+    Linea (m+k) (Linea (m+i) (rec d'))
+
+    Lado derecho:
+    Linea (m+k) (indentar m (Linea i d'))
+    Linea (m+k) (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea i d'))              {I0}
+    Linea (m+k) ((\n acc -> Linea (m + n) acc) s (rec d'))                                                      {FD2}
+    Linea (m+k) (Linea (m+i) (rec d'))
