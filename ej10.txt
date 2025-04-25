@@ -1,24 +1,20 @@
 Definiciones
 
-{I0} indentar i = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio
+indentar i = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio
 
-foldDoc fTexto fLinea base v = case v of
-{FD0}                         Vacio -> base
-{FD1}                         Texto s doc -> fTexto s (rec doc)
-{FD2}                         Linea n doc -> fLinea n (rec doc)
-                              where rec = foldDoc fTexto fLinea base
+foldDoc fTexto fLinea base v = {FD} case v of
+                               Vacio -> base
+                               Texto s doc -> fTexto s (rec doc)
+                               Linea n doc -> fLinea n (rec doc)
+                               where rec = foldDoc fTexto fLinea base
 
-Donde {FD0} = foldDoc fTexto fLinea base Vacio = base
-      {FD1} = foldDoc fTexto fLinea base (Texto s doc) = fTexto s (rec doc)
-      {FD2} = foldDoc fTexto fLinea base (Linea n doc) = fLinea n (rec doc) 
 
 
 DEMOSTRACIÓN PRINCIPAL:
-Para todo x :: Doc, n :: Int, m :: Int
 
-p(x) = indentar n (indentar m x) = indentar (n+m) x
+p(x)= (∀x::Doc,∀n::Int,∀m::Int, n >= 0 ^ m >= 0) => indentar(n,indentar(m,x))=indentar(n+m,x)
 
-P(x) con x:: Doc <=> P(Vacio) ^ P(Texto s d) ^ P(Linea k d) para todo k :: Doc
+P(x) con x :: Doc <=> P(Vacio) ^ P(Texto s d) ^ P(Linea k d) para todo k :: Doc
 pues por inducción estructural vale que si valen los casos base (Vacio) y los casos recursivos asumiendo HI=P(d)
 entonces es verdadero.
 
@@ -49,109 +45,21 @@ P(Linea k d) =  Indentar n (Indentar m (Linea k d)) = Indentar (n+m) (Linea k d)
 
 
 Lema 1: {LEM1}
-Para todo k :: Int con k > 0 y d :: Doc:
-P(x) = indentar k Vacio = Vacio.
+(∀k::Int. K >= 0) => indentar k Vacio = Vacio.
 
-indentar k Vacio = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio = {FD0} Vacio
-
-
-#¿No hay aplicación (beta reducción)?
-Queda demostrado que indentar k Vacio = Vacio.
+indentar k Vacio = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio
+ = {FD} case Vacio of 
+            Vacio -> Vacio                           
+            Texto s doc -> (\s acc -> Texto s acc) s (rec doc)
+            Linea n doc -> (\n acc -> Linea (k + n) acc) n (rec doc)
+            where rec = foldDoc fTexto fLinea base  = {Case} Vacio
 
 Lema 2: {LEM2}
-Para todo k :: Int con k > 0, s :: String y d :: Doc:
-indentar k (Texto s d) = Texto s (indentar k d)
-
-Quiero ver que se cumple para el caso base d = Vacio y los casos recursivos d = Texto s d' y d = Linea s d'  
-
-Caso d = Vacio:
-    Lado izquierdo:
-    indentar k (Texto s Vacio)
-    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s Vacio)                         {I0}
-    (\s acc -> Texto s acc) s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio)       {FD1}
-    (\s acc -> Texto s acc) s Vacio                                                                             {FD0}
-    Texto s Vacio                                                                                               {β x 2}
-
-    Lado derecho:
-    Texto s (indentar k Vacio)
-    Texto s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio)                         {I0}
-    Texto s Vacio                                                                                               {FD0}
-
-Caso d = Texto s' d':
-    Este caso no se considera, ya que indentar k (Texto s' (Texto s d')) rompe el invariante de representación
-    del tipo Doc
-
-Caso d = Linea i d'
-
-    Lado izquierdo:
-    indentar k (Texto s (Linea i d'))
-    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s (Linea i d'))                  {I0}
-    (\s acc -> Texto s acc) s (rec (Linea i d'))                                                                {FD1}
-    (\s acc -> Texto s acc) s ((\n' acc' -> Linea (k + n) acc) i (rec d'))                                      {FD2}
-    Texto s ((\n' acc' -> Linea (k + n) acc) i (rec d'))                                                        {βx2}
-    Texto s (Linea (k+i) (rec d'))                                                                              {βx2}
-
-    Lado derecho:
-    Texto s (indentar k (Linea i d'))
-    Texto s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Linea i d'))                  {I0}
-    Texto s ((\n' acc' -> Linea (k + n) acc) i (rec d'))                                                        {FD2}
-    Texto s (Linea (k+i) (rec d'))                                                                              {βx2}
-
-Como vale para d = Vacio y d = Linea i d', entonces vale para todo d :: Doc
+(∀d ::Doc,∀s ::String. ∀k ::Int, k >= 0) => indentar k (Texto s d) = Texto s (indentar k d)
 
 Lema 3: {LEM3}
-Para todo m,k :: Int positivos y d :: Doc:
-indentar m (Linea k d) = Linea (m+k) (indentar m d)
+(∀d ::Doc, ∀m ::Int, ∀k ::Int, k >= 0 ^ m >= 0) => indentar m (Linea k d) = Linea (m+k) (indentar m d)
 
-Quiero ver que se cumple para el caso base d = Vacio y los casos recursivos d = Texto s d' y d = Linea s d'
-
-Caso d = Vacio:
-
-    Lado izquierdo:
-    indentar m (Linea k Vacio)
-    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k Vacio)                         {I0}
-    (\n acc -> Linea (m + n) acc) k (rec Vacio)                                                                 {FD2}
-    (\n acc -> Linea (m + n) acc) k Vacio                                                                       {FD0}
-    Linea (m+k) Vacio                                                                                           {βx2}
-
-    Lado derecho:
-    Linea (m+k) (indentar m Vacio)
-    Linea (m+k) (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio Vacio)                     {I0}
-    Linea (m+k) Vacio                                                                                           {FD0}
-
-Caso d = Texto s d'
-
-    Lado izquierdo:
-    indentar m (Linea k (Texto s d'))
-    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k (Texto s d'))                  {I0}
-    (\n acc -> Linea (m + n) acc) k (rec (Texto s d'))                                                          {FD2}
-    Linea (m + k) (rec (Texto s d'))                                                                            {βx2}
-    Linea (m+k) ((\s acc -> Texto s acc) s (rec d'))                                                            {FD1}
-    Linea (m+k) (Texto s (rec d'))                                                                              {βx2}
-
-    Lado derecho:
-    Linea (m+k) (indentar m (Texto s d'))
-    Linea (m+k) (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Texto s d'))              {I0}
-    Linea (m+k) ((\s acc -> Texto s acc) s (rec d'))                                                            {FD1}
-    Linea (m+k) (Texto s (rec d'))                                                                              {βx2}
-
-Caso d = Linea i d'
-
-    Lado izquierdo:
-    indentar m (Linea k (Linea i d'))
-    foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k (Linea i d'))                  {I0}
-    (\n acc -> Linea (m + n) acc) k (rec (Linea i d'))                                                          {FD2}
-    Linea (m+k) (rec (Linea i d'))                                                                              {βx2}
-    Linea (m+k) ((\n acc -> Linea (m + n) acc) i (rec d'))                                                      {FD2}
-    Linea (m+k) (Linea (m+i) (rec d'))                                                                          {βx2}
-
-    Lado derecho:
-    Linea (m+k) (indentar m (Linea i d'))
-    Linea (m+k) (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea i d'))              {I0}
-    Linea (m+k) ((\n acc -> Linea (m + n) acc) s (rec d'))                                                      {FD2}
-    Linea (m+k) (Linea (m+i) (rec d'))                                                                          {βx2}
-
-Como vale para d = Vacio, d = Texto s d' y d = Linea i d', entonces vale para todo d :: Doc.
 
 βx2 => hago la aplicación dos veces porq es una función entonces hace directo
 (\n acc -> Linea (m + n) acc) s (rec d') = {β} (\acc -> Linea (m + s) acc) (rec d') = {β} Linea (m + s) (rec d')
