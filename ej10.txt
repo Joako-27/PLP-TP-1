@@ -57,6 +57,18 @@ indentar k Vacio = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n)
 Lema 2: {LEM2}
 (∀d ::Doc,∀s ::String. ∀k ::Int, k >= 0) => indentar k (Texto s d) = Texto s (indentar k d)
 
+
+indentar k (Texto s d) = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s d)
+= {FD} case (Texto s d) of
+    Vacio -> Vacio
+    Texto s doc -> (\s acc -> Texto s acc) s (rec doc)
+    Linea n doc -> (\n acc -> Linea (k + n) acc) n (rec doc)
+    where rec = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio
+= {Case} (\s acc -> Texto s acc) s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio d)
+= {I0}  (\s acc -> Texto s acc) s (indentar k d)
+= {β} (acc -> Texto s acc) (indentar k d)
+= {β} Texto s (Indentar k d)
+
 Lema 3: {LEM3}
 (∀d ::Doc, ∀m ::Int, ∀k ::Int, k >= 0 ^ m >= 0) => indentar m (Linea k d) = Linea (m+k) (indentar m d)
 
