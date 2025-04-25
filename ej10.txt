@@ -1,11 +1,6 @@
 Definiciones
 
-{I0} indentar i doc = if i <= 0 then error "No se puede indentar por un numero menor o igual a 0"
-                else foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio doc
-
-Como por pre-condición k > 0, podemos reescribir:
-
-{I0} indentar i doc = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio doc
+{I0} indentar i = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (i + n) acc) Vacio
 
 foldDoc fTexto fLinea base v = case v of
 {FD0}                         Vacio -> base
