@@ -47,18 +47,21 @@ P(Linea k d) =  Indentar n (Indentar m (Linea k d)) = Indentar (n+m) (Linea k d)
 Lema 1: {LEM1}
 (∀k::Int. K >= 0) => indentar k Vacio = Vacio.
 
-indentar k Vacio = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio
- = {FD} case Vacio of 
+indentar k Vacio 
+= {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio
+= {FD} case Vacio of 
             Vacio -> Vacio                           
             Texto s doc -> (\s acc -> Texto s acc) s (rec doc)
             Linea n doc -> (\n acc -> Linea (k + n) acc) n (rec doc)
-            where rec = foldDoc fTexto fLinea base  = {Case} Vacio
+            where rec = foldDoc fTexto fLinea base 
+= {Case} Vacio
 
 Lema 2: {LEM2}
 (∀d ::Doc,∀s ::String. ∀k ::Int, k >= 0) => indentar k (Texto s d) = Texto s (indentar k d)
 
 
-indentar k (Texto s d) = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s d)
+indentar k (Texto s d) 
+= {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s d)
 = {FD} case (Texto s d) of
     Vacio -> Vacio
     Texto s doc -> (\s acc -> Texto s acc) s (rec doc)
@@ -73,5 +76,20 @@ Lema 3: {LEM3}
 (∀d ::Doc, ∀m ::Int, ∀k ::Int, k >= 0 ^ m >= 0) => indentar m (Linea k d) = Linea (m+k) (indentar m d)
 
 
-βx2 => hago la aplicación dos veces porq es una función entonces hace directo
-(\n acc -> Linea (m + n) acc) s (rec d') = {β} (\acc -> Linea (m + s) acc) (rec d') = {β} Linea (m + s) (rec d')
+indentar m (Linea k d) 
+= {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k d)
+= {FD} case (Linea k d) of
+                Vacio -> Vacio
+                Texto s doc -> (\s acc -> Texto s acc) s (rec doc)
+                Linea n doc -> (\n acc -> Linea (m + n) acc) n (rec doc)
+                where rec = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio
+= {Case} (\n acc -> Linea (m + n) acc) k (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio d)
+= {I0} (\n acc -> Linea (m + n) acc) k (indentar m d)
+= {β} (\acc -> Linea (m + k) acc) (indentar m d)
+= {β} Linea (m + k) (indentar m d)
+
+
+
+
+#TODO: No estoy seguro del {Case} y los remplazos de {FD}
+ 
