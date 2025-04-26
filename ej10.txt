@@ -69,7 +69,7 @@ indentar k (Texto s d)
     where rec = foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio
 = {Case} (\s acc -> Texto s acc) s (foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio d)
 = {I0}  (\s acc -> Texto s acc) s (indentar k d)
-= {β} (acc -> Texto s acc) (indentar k d)
+= {β} (\acc -> Texto s acc) (indentar k d)
 = {β} Texto s (Indentar k d)
 
 Lema 3: {LEM3}
