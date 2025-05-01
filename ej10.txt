@@ -8,8 +8,7 @@ ii. foldDoc fTexto fLinea base v = {FD} case v of
 
 DEMOSTRACIÓN PRINCIPAL:
 
-p(x)= (∀x::Doc,∀n::Int,∀m::Int, n >= 0 ^ m >= 0) => indentar(n,indentar(m,x))=indentar(n+m,x)
-
+p(x)= (∀x :: Doc,∀n :: Int,∀m :: Int. n >= 0 ^ m >= 0) => indentar(n,indentar(m,x))=indentar(n+m,x)
 P(x) <=> ∀k :: Int, s :: String, d :: Doc, P(Vacio) ^ P(Texto s d) ^ P(Linea k d)
 pues por inducción estructural vale que si valen los casos base (Vacio) y los casos recursivos asumiendo HI=P(d)
 entonces es verdadero.
@@ -41,7 +40,7 @@ P(Linea k d) =  Indentar n (Indentar m (Linea k d)) = Indentar (n+m) (Linea k d)
 
 
 Lema 1: {LEM1}
-(∀k::Int. K >= 0) => indentar k Vacio = Vacio.
+(∀k :: Int. K >= 0) => indentar k Vacio = Vacio.
 
 indentar k Vacio 
 = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio
@@ -53,8 +52,7 @@ indentar k Vacio
 = {Case} Vacio
 
 Lema 2: {LEM2}
-(∀d ::Doc,∀s ::String. ∀k ::Int, k >= 0) => indentar k (Texto s d) = Texto s (indentar k d)
-
+(∀d ::Doc, ∀s ::String, ∀k ::Int. k >= 0) => indentar k (Texto s d) = Texto s (indentar k d)
 
 indentar k (Texto s d) 
 = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s d)
@@ -69,7 +67,7 @@ indentar k (Texto s d)
 = {β} Texto s (Indentar k d)
 
 Lema 3: {LEM3}
-(∀d ::Doc, ∀m ::Int, ∀k ::Int, k >= 0 ^ m >= 0) => indentar m (Linea k d) = Linea (m+k) (indentar m d)
+(∀d ::Doc, ∀m ::Int, ∀k ::Int. k >= 0 ^ m >= 0) => indentar m (Linea k d) = Linea (m+k) (indentar m d)
 
 
 indentar m (Linea k d) 
@@ -83,8 +81,4 @@ indentar m (Linea k d)
 = {I0} (\n acc -> Linea (m + n) acc) k (indentar m d)
 = {β} (\acc -> Linea (m + k) acc) (indentar m d)
 = {β} Linea (m + k) (indentar m d)
-
-
-#TODO: No estoy seguro del {Case} y los remplazos de {FD}
-
  
