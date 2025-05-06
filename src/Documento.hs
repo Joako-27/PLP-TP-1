@@ -56,7 +56,7 @@ d1 <+> d2 = foldDoc (\s acc -> case acc of
 --la única modificación que se hace es incrementar el valor que tienen los Doc Linea. Si se trata de restarle valor, tira
 --un error, por lo que el valor nunca puede ser menor a 0
 
--- precondición: i <= 0
+-- precondición: i >= 0
 indentar :: Int -> Doc -> Doc
 indentar i = foldDoc Texto (\n acc -> Linea (i + n) acc) Vacio
 

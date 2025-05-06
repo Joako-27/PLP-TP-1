@@ -10,7 +10,7 @@ data PPON
 
 pponAtomico :: PPON -> Bool
 pponAtomico ppon = case ppon of
-  ObjetoPP p -> False
+  ObjetoPP _ -> False
   _ -> True
 
 pponObjetoSimple :: PPON -> Bool
