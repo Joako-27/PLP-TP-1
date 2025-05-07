@@ -5,6 +5,10 @@ ii. foldDoc fTexto fLinea base v = {FD} case v of
                                Texto s doc -> fTexto s (rec doc)
                                Linea n doc -> fLinea n (rec doc)
                                where rec = foldDoc fTexto fLinea base
+Lemas (demostrados más abajo):
+i. ∀k :: Int (k >= 0 => indentar k Vacio = {LEM1} Vacio.)
+ii. ∀d :: Doc, ∀s :: String, ∀k :: Int. (k >= 0 => indentar k (Texto s d) = {LEM2} Texto s (indentar k d))
+∀d ::Doc, ∀m ::Int, ∀k ::Int. (k >= 0 ^ m >= 0 => indentar m (Linea k d) = {LEM3} Linea (m+k) (indentar m d))
 
 DEMOSTRACIÓN PRINCIPAL:
 
@@ -14,14 +18,14 @@ Además, ∀k :: Int, s :: String, d :: Doc, P(Vacio) ^ P(Texto s d) ^ P(Linea k
 pues por inducción estructural vale que si valen los casos base (Vacio) y los casos recursivos asumiendo HI=P(d)
 entonces es verdadero.
 
-*Caso Vacio*
+*Caso x = Vacio*
 P(Vacio) = indentar n (indentar m Vacio) = Indentar (n+m) Vacio
 - Izquierda:
  = {LEM1} Indentar n Vacio = {LEM1} Vacio
 - Derecha:
  = {LEM1} Vacio
 
-*Caso Texto s d*
+*Caso x = Texto s d*
 ∀s :: String, ∀d :: Doc
 
 P(Texto s d) = Indentar n (Indentar m (Texto s d)) = Indentar (n+m) (Texto s d)
@@ -30,7 +34,7 @@ P(Texto s d) = Indentar n (Indentar m (Texto s d)) = Indentar (n+m) (Texto s d)
 - Derecha: 
  = {LEM2} Texto s (Indentar (n+m) d)
 
-*Caso Linea k d*
+*Caso x = Linea k d*
 ∀ k :: Int , ∀d :: Doc
 
 P(Linea k d) =  Indentar n (Indentar m (Linea k d)) = Indentar (n+m) (Linea k d)
@@ -41,8 +45,10 @@ P(Linea k d) =  Indentar n (Indentar m (Linea k d)) = Indentar (n+m) (Linea k d)
 
 
 Lema 1: {LEM1}
+Proposicion: 
 ∀k :: Int (k >= 0 => indentar k Vacio = Vacio.)
 
+Demostración:
 indentar k Vacio 
 = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio Vacio
 = {FD} case Vacio of 
@@ -53,8 +59,10 @@ indentar k Vacio
 = {Case} Vacio
 
 Lema 2: {LEM2}
+Proposicion:
 ∀d :: Doc, ∀s :: String, ∀k :: Int. (k >= 0 => indentar k (Texto s d) = Texto s (indentar k d))
 
+Demostración:
 indentar k (Texto s d) 
 = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (k + n) acc) Vacio (Texto s d)
 = {FD} case (Texto s d) of
@@ -68,9 +76,10 @@ indentar k (Texto s d)
 = {β} Texto s (Indentar k d)
 
 Lema 3: {LEM3}
+Proposición:
 ∀d ::Doc, ∀m ::Int, ∀k ::Int. (k >= 0 ^ m >= 0 => indentar m (Linea k d) = Linea (m+k) (indentar m d))
 
-
+Demostración:
 indentar m (Linea k d) 
 = {I0} foldDoc (\s acc -> Texto s acc) (\n acc -> Linea (m + n) acc) Vacio (Linea k d)
 = {FD} case (Linea k d) of
